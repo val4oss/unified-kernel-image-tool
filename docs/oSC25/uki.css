@@ -1,0 +1,42 @@
+.profile-img {
+  height: 240px;
+  margin: 0 auto 4rem auto;
+  background: transparent
+}
+
+.schema-img {
+  padding: 0 25px;
+  background: transparent
+}
+
+.slide-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slide-content .img {
+  margin: 0 auto 4rem auto;
+  background: transparent;
+  height: auto
+}
+
+.slide-content .text {
+  max-width: 50%;
+}
+
+.shadow-box {
+  position: absolute;
+  width: 40%;
+  left: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.5), 0 5px 25px rgba(0,0,0,0.2);
+  background-color: rgba(0, 0, 0, 0.9);
+  color: #fff;
+  padding: 0px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.color-warning {
+  color: orangered;
+}

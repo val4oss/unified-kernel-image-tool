@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,
+                initial-scale=1.0,
+                maximum-scale=1.0,
+                user-scalable=no">
+
+  <title>Unified Kernel Image in OpenSUSE</title>
+
+  <link rel="stylesheet" href="dist/reveal.css">
+  <link rel="stylesheet" href="dist/reset.css">
+  <link rel="stylesheet" href="plugin/opensuse/osc25.css">
+  <link rel="stylesheet" href="./uki.css">
+
+  <!-- Theme used for syntax highlighted code -->
+  <link rel="stylesheet" href="plugin/highlight/monokai.css">
+</head>
+
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- INTRO SLIDES -->
+
+      <section>
+        <section>
+          <h2 class="r-fit-text">Unified Kernel Image</h2>
+          Into the openSUSE distribution
+        </section>
+        <section>
+          <h4>Author: Valentin Lefebvre</h4>
+          <div class="r-hstack justify-around">
+            <img src="./img/profile.png" alt="profile" class="profile-img">
+            <ul>
+              <li>✉️ valentin.lefebvre@suse.com</li>
+              <li>💬 @keentux:matrix.org</li>
+              <li>🇫🇷 Based in France</li>
+              <li>🏁 Joined SUSE in mid 2022</li>
+              <li>📦 Maintainer of ~20 packages
+                <ul>
+                  <li>Linux-PAM</li>
+                  <li>autotools</li>
+                  <li>...</li>
+                </ul>
+              </li>
+              <li>🛠️ Bring the UKI in openSUSE</li>
+            </ul>
+          </div>
+        </section>
+      </section>
+
+      <!-- PREREQUISITES SLIDES -->
+
+      <section>
+        <h2>System Targets</h2>
+        <ul>
+          <li><b>Firmware</b>: <u>UEFI</u><p>(Unified Extensible Firmware Interface)</p></li>
+          <li><b>Architecture</b>: <u>x86_64</u></li>
+        </ul>
+      </section>
+
+      <!-- BOOTCHAINS SLIDES -->
+
+      <section>
+        <section data-auto-animate>
+          <h3 data-id="bootchain-title">bootchain</h3>
+          <img src="./img/boot-chain.png" alt="boot-chain" data-id="bootchain">
+        </section>
+        <section data-auto-animate>
+          <h3 data-id="bootchain-title">bootchain</h3>
+          <h3>corrupted</h3>
+          <img src="./img/boot-chain-corrupted.png" alt="boot-chain" data-id="bootchain">
+        </section>
+        <section data-auto-animate>
+          <h3 data-id="bootchain-title">Goals</h3>
+          <img src="./img/boot-chain-corrupted.png" alt="boot-chain" data-id="bootchain">
+          <p>Provide an image with <u><b>static</b></u> and
+            <u><b>signed</b></u> initrd</p>
+          <div class="r-hstack justify-center">
+            <div data-id="box1" class="dote"></div>
+            <div data-id="box2" class="dote"></div>
+          </div>
+        </section>
+        <section data-auto-animate>
+          <h3 data-id="bootchain-title">Goals</h3>
+          <img src="./img/boot-chain-corrupted.png" alt="boot-chain" data-id="bootchain">
+          <p>Provide an image with <u><b>static</b></u> and
+            <u><b>signed</b></u> initrd</p>
+          <div class="r-hstack justify-center">
+            <div class="r-vstack items-start justify-center">
+              <div class="r-hstack items-center">
+                <div data-id="box1" data-auto-animate-delay="0" class="dote-blue1">
+                </div>
+                <p class="fragemnt fade-right">Built it in OpenBuildService</p>
+              </div>
+              <div class="r-hstack items-center">
+                <div data-id="box2" data-auto-animate-delay="0.1"
+                  class="dote-blue2"></div>
+                <p class="fragemnt">Provide packages</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- PLAN SLIDES -->
+
+      <section data-auto-animate>
+        <h5>Plan to secure the initrd in the image:</h5>
+        <div class="r-hstack justify-center">
+          <div data-id="box1" class="dote"></div>
+          <div data-id="box2" class="dote"></div>
+          <div data-id="box3" class="dote"></div>
+          <div data-id="box4" class="dote"></div>
+        </div>
+      </section>
+      <section data-auto-animate>
+        <div class="r-hstack justify-center">
+          <div class="r-vstack items-start justify-center">
+            <div class="r-hstack items-center">
+              <div data-id="box1" data-auto-animate-delay="0" class="dote-blue1">
+              </div>
+              <p class="fragemnt fade-right">Build and Publish a static initrd</p>
+            </div>
+            <div class="r-hstack items-center">
+              <div data-id="box2" data-auto-animate-delay="0.1"
+                class="dote-blue2"></div>
+              <p class="fragemnt">Understanding the UKI</p>
+            </div>
+            <div class="r-hstack items-center">
+              <div data-id="box3" data-auto-animate-delay="0.2"
+                class="dote-green1"></div>
+              <p class="fragemnt">Build and publish a UKI</p>
+            </div>
+            <div class="r-hstack items-center">
+              <div data-id="box4" data-auto-animate-delay="0.3"
+                class="dote-green2"></div>
+              <p class="fragemnt">Experimental works</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUILDING STATIC-INITRD SLIDES -->
+
+      <section data-auto-animate data-auto-animate-restart>
+        <h1 class="r-fit-text" data-id="title">How to Build the static initrd ?</h1>
+      </section>
+      <section data-auto-animate>
+        <h1 class="r-fit-text" data-id="title">How to Build the static initrd ?</h1>
+        <div class="r-hstack justify-around">
+          <div class="r-vstack items-start">
+            <div class="center-column">
+              <p data-auto-animate-skip><u>dracut</u></p>
+            </div>
+            <ul>
+              <li class="fragment" data-fragment-index="1">
+                Already used for the openSUSE images
+              </li>
+              <li class="fragment" data-fragment-index="1">
+                Using shell scripts
+              </li>
+              <li class="fragment" data-fragment-index="1">
+                Build the initramfs with what is available on the machine
+              </li>
+            </ul>
+          </div>
+          <div class="r-vstack items-start" >
+            <div class="center-column">
+              <p data-auto-animate-skip><u>mkosi</u></p>
+            </div>
+            <ul>
+              <li class="fragment" data-fragment-index="2">
+                Tool developed by systemd
+              </li>
+              <li class="fragment" data-fragment-index="2">
+                Using python
+              </li>
+              <li class="fragment" data-fragment-index="2">
+                Works on a package level
+              </li>
+              <li class="fragment" data-fragment-index="2">
+                Needs internet connection to receive packages or a cached repository
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section data-auto-animate>
+        <h1 class="r-fit-text" data-id="title">How to Build the static initrd ?</h1>
+        <div class="r-hstack justify-around" >
+          <div class="r-vstack items-start">
+            <div class="center-column">
+              <p data-auto-animate-skip><u>dracut</u></p>
+            </div>
+            <p class="color-green1">72 MB</p>
+            <!-- Workaround to keep same height -->
+            <p></p>
+            <p></p>
+            <p></p>
+          </div>
+          <div class="r-vstack items-start">
+            <div class="center-column">
+              <p data-auto-animate-skip><u>mkosi</u></p>
+            </div>
+            <p class="color-blue1">159 MB </p>
+            <p></p>
+            <p></p>
+            <p></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PUBLISHING STATIC-INITRD SLIDES -->
+
+      <section data-auto-animate data-auto-animate-restart>
+        <h1 class="r-fit-text" data-id="title">How to publish the initrd ?</h1>
+      </section>
+      <section data-auto-animate>
+        <h1 class="r-fit-text" data-id="title">How to publish the initrd ?</h1>
+        <pre data-id="code"><code
+          data-trim
+          data-no-escape
+          class="hljs rpm-specfile"
+          data-line-numbers="1|2|9-10|12,17,18,19|20">
+          Name:           static-initrd
+          Version:        %{project_version}_k%{kernel_version}
+          Release:        0
+          Summary:        Pre-build static initrd
+          License:        GPL-3.0-only
+          Group:          System/Base
+          URL:            https://kernel.org
+          //[...]
+          %build
+          dracut \
+            --confdir ~/dracut.tmp \
+            --reproducible \
+            --kernel-image /lib/modules/${uname}/%{ker_name} \
+            --kver ${uname} \
+            --kmoddir /lib/modules/${uname} \
+            --fwdir /lib/firmware \
+            --no-hostonly \
+            --no-hostonly-cmdline \
+            --no-hostonly-default-device \
+            --conf=$conf_file \
+            --kernel-cmdline "rw security=apparmor rd.multipath=0" \
+            --omit "${omit_modules}" \
+            --xz \
+            --show-modules \
+            --add-drivers="fat vfat" \
+            --filesystems="vfat ext4 xfs btrfs overlay" \
+            ./initrd-${uname}
+        </code></pre>
+      </section>
+      <section data-auto-animate>
+        <h1 class="r-fit-text fade-in"  data-auto-animate-skip>
+          What is published?
+        </h1>
+        <pre data-id="code"><code
+          data-trim
+          class="hljs bash">
+          localhost:~ # zypper se static-initrd
+          Loading repository data...
+          Reading installed packages...
+
+          S  | Name
+          ---+----------------------------------------
+             | static-initrd-base-default-unsigned
+             | static-initrd-base-vanilla-unsigned
+             | static-initrd-generic-default-unsigned
+             | static-initrd-generic-vanilla-unsigned
+             | static-initrd-network-default-unsigned
+             | static-initrd-network-vanilla-unsigned
+        </code></pre>
+        <p class="r-fit-text">
+          <span class="fragment highlight-blue1">static-initrd</span>-<span class="fragment highlight-blue2">${DEDICATED_NAME}</span>-<span class="fragment highlight-green1">${KERNEL_FLAVOR}</span><span class="fragment highlight-grey">{,-unsigned}</span>
+        </p>
+      </section>
+      <section data-auto-animate>
+        <h1 class="r-fit-text" data-auto-animate-skip>
+          What is published?
+        </h1>
+        <pre data-id="code"><code
+          data-trim
+          class="hljs bash">
+          localhost:~ # rpm -qlv static-initrd-generic-vanilla-unsigned
+          /usr/share/initrd
+          /usr/share/initrd/static-initrd-generic-6.14.6-1-vanilla.unsigned
+        </code></pre>
+      </section>
+
+      <!-- LIMITATIONS SLIDES -->
+
+      <section>
+        <h2>Limitations</h2>
+        <ul>
+          <li class="fragment" data-fragment-index="1">Unable to sign</li>
+          <li class="fragment" data-fragment-index="2">Unable to dynamically extend</li>
+        </ul>
+      </section>
+
+      <!-- INTRO UKI SLIDES -->
+
+      <section data-auto-animate data-auto-animate-restart>
+        <h2 class="r-fit-text" data-id="title">
+          What is a Unified Kernel Image?
+        </h2>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">
+          What is a Unified Kernel Image?
+        </h2>
+        <div class="r-hstack justify-around">
+          <img src="./img/uki-schema.svg" alt="uki-schema">
+          <ul>
+            <li class="fragment" data-fragment-index="1">All-in-one binary containing:
+              <ul>
+                <li>stub (~bootloader)</li>
+                <li>Kernels with modules</li>
+                <li>initrd</li>
+                <li>...</li>
+              </ul>
+            </li>
+            <li class="fragment" data-fragment-index="2">Centralized build
+              <ul>
+                <li>initrd build by the vendor</li>
+                <li>everything signed at the same time by the vendor</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <p class="fragment color-green1 r-fit-text" data-fragment-index="3">
+          ⇒ 💎 Distribution more robust and secure
+        </p>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">
+          What is a Unified Kernel Image?
+        </h2>
+        <table class="r-fit-text">
+          <thead>
+            <tr>
+              <th scope="row"><span class="color-blue1">Section</span></th>
+              <th scope="row"><span class="color-blue1">Contents</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>.linux</td>
+              <td>Linux Kernel content</td>
+            </tr>
+            <tr>
+              <td>.osrel</td>
+              <td>information decribed the OS (/etc/os-release)</td>
+            </tr>
+            <tr>
+              <td>.cmdline</td>
+              <td>Kernel command line</td>
+            </tr>
+            <tr>
+              <td>.initrd</td>
+              <td>Initrd content</td>
+            </tr>
+            <tr>
+              <td>.uname</td>
+              <td>Kernel release information</td>
+            </tr>
+            <tr>
+              <td>...</td>
+              <td>...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- FEATURES UKI SLIDES -->
+
+      <section data-auto-animate data-auto-animate-restart>
+        <h2 class="r-fit-text" data-id="title">
+          Features Unified Kernel Image?
+        </h2>
+      </section>
+
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">
+          Discovery Mechanism
+        </h2>
+        <div class="r-vstack items-start">
+          <div class="center-column">
+            <p class="color-blue1 fragment" data-fragment-index="1">
+              Automatic Discovery (Discoverable Partitions Specifications):
+            </p>
+          </div>
+          <ul class="fragment" data-fragment-index="1">
+            <li>By ‘systemd-gpt-auto-generator’ tool</li>
+            <li>No need for “root=UUID=...”</li>
+          </ul>
+          <div class="center-column">
+            <p class="color-blue1 fragment" data-fragment-index="2">
+              System Extension (Discoverable Disk Images):
+            </p>
+          </div>
+          <ul class="fragment" data-fragment-index="2">
+            <li><span class="color-blue1">systemd-stub</span>
+              provides a way to discover extensions</li>
+            <li><span class="color-blue1">systemd-sysext</span>
+              loads extensions on system or on initramfs</li>
+          </ul>
+        </div>
+      </section>
+
+      <section data-auto-animate>
+        <h2 data-id="title">
+          Extension Images
+        </h2>
+        <ul>
+          <li class="fragment" data-fragment-index="1">
+            Aims to extend the initrd via an overlay
+          </li>
+          <li class="fragment" data-fragment-index="2"> 2 Types:
+            <ul>
+              <li>
+                <span class="color-blue1">sysext</span>:
+                To extend <b>/usr/</b> and <b>/opt/</b>
+                <pre><code data-trim data-no-escape class="hljs bash">
+                  extension_name.sysext.raw
+                </code></pre>
+              </li>
+              <li>
+                <span class="color-blue1">confext</span>:
+                To extend <b>/etc/</b>
+                <pre><code data-trim data-no-escape class="hljs bash">
+                  extension_name.confext.raw
+                </code></pre>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="fragment color-green1 r-fit-text" data-fragment-index="3">
+          ⇒ Useful to dynamically override the initrd with new modules ...
+        </p>
+
+      </section>
+
+      <section data-auto-animate>
+        <h2 data-id="title">
+          Addons
+        </h2>
+        <ul>
+          <li class="fragment" data-fragment-index="1">
+            Another companion file
+            <pre><code data-trim data-no-escape class="hljs bash">
+              addon_name.addon.efi
+            </code></pre>
+          </li>
+          <li class="fragment" data-fragment-index="2">
+             Used to pass additional kernel command line parameters by
+             updating <b>.cmdline</b> section.
+          </li>
+        </ul>
+        <p class="fragment color-green1 r-fit-text" data-fragment-index="3">
+          ⇒ Add cmdline parameter like "rootflags=/.snapshots/" ...
+        </p>
+      </section>
+
+      <section data-auto-animate>
+        <h2 data-id="title">
+          Multi-Profile
+        </h2>
+        <ul>
+          <li class="fragment" data-fragment-index="1">
+            Useful to support multiple different configurations ("profiles") for the same UKI:
+            <ul>
+              <li>one covering regular boot</li>
+              <li>one implementing a factory reset logic</li>
+              <li>one booting into Storage Target Mode</li>
+            </ul>
+          </li>
+          <li class="fragment" data-fragment-index="2">
+             Introducing new PE section <b>.profile</b>
+          </li>
+        </ul>
+      </section>
+      <section data-auto-animate>
+        <h2 data-id="title">
+          Multi-Profile UKI
+        </h2>
+        <table class="r-fit-text">
+          <thead>
+            <tr>
+              <th scope="row"><span class="color-blue1">Section</span></th>
+              <th scope="row"><span class="color-blue1">Contents</span></th>
+              <th scope="row"><span class="color-blue1">Profile</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>.linux</td>
+              <td>ELF kernel</td>
+              <td>Base</td>
+            </tr>
+            <tr>
+              <td>.osrel</td>
+              <td>/etc/os-release</td>
+              <td>Base</td>
+            </tr>
+            <tr>
+              <td>.cmdline	</td>
+              <td>"quiet"</td>
+              <td>Base</td>
+            </tr>
+            <tr>
+              <td><span class="color-green1">.profile</span></td>
+              <td>ID=regular TITLE="Regular boot"</td>
+              <td>@0</td>
+            </tr>
+            <tr>
+              <td><span class="color-green1">.profile</span></td>
+              <td>ID=factory-reset TITLE="Reset Device to Factory Defaults"</td>
+              <td>@1</td>
+            </tr>
+            <tr>
+              <td>.cmdline</td>
+              <td>"quiet systemd.unit=factory-reset.target"</td>
+              <td>@1</td>
+            </tr>
+            <tr>
+              <td><span class="color-green1">.profile</span></td>
+              <td>ID=storagetm TITLE="Boot into Storage Target Mode"</td>
+              <td>@2</td>
+            </tr>
+            <tr>
+              <td>.cmdline</td>
+              <td >"quiet rd.systemd.unit=storage-target-mode.target"</td>
+              <td>@2</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section data-auto-animate>
+        <h2 data-id="title">
+          File Locations
+        </h2>
+        <ul>
+          <li><p>Locations for Distribution-built UKI</p>
+            <pre><code data-trim class="hljs bash">
+              /usr/lib/modules/$UNAME/foo.efi
+            </code></pre>
+          </li>
+          <li><p calss="r-fit-text">Locations for Distribution-built companion files</p>
+            <pre><code data-trim class="hljs bash">
+              # UKI specific companion files
+              /usr/lib/modules/$UNAME/foo.efi.extra.d/*.sysext.raw
+              /usr/lib/modules/$UNAME/foo.efi.extra.d/*.confext.raw
+              /usr/lib/modules/$UNAME/foo.efi.extra.d/*.addon.efi
+              # Global companion files
+              /usr/lib/modules/uki.extra.d/*.addon.efi
+            </code></pre>
+          </li>
+        </ul>
+      </section>
+      <section data-auto-animate>
+        <h2 data-id="title">
+          File Locations
+        </h2>
+        <ul>
+          <li><p>Locations for bootable UKI</p>
+            <pre><code
+              data-trim
+              class="hljs bash">
+              $ESP/EFI/{Linux,opensuse}/foo.efi
+            </code></pre>
+          </li>
+          <li><p>Locations for bootable file companions</p>
+            <pre><code data-trim class="hljs bash">
+              # UKI specific companion files
+              $ESP/EFI/{Linux,opensuse}/foo.efi.extra.d/*.sysext.raw
+              $ESP/EFI/{Linux,opensuse}/foo.efi.extra.d/*.confext.raw
+              $ESP/EFI/{Linux,opensuse}/foo.efi.extra.d/*.addon.efi
+              # Global companion files
+              $ESP/loader/addons/*.addon.efi
+            </code></pre>
+          </li>
+        </ul>
+      </section>
+
+      <!-- BUILDING UKI SLIDES -->
+
+      <section data-auto-animate data-auto-animate-restart>
+        <h2 class="r-fit-text" data-id="title">Building a Unified Kernel Image</h2>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">Building a Unified Kernel Image</h2>
+        <ul>
+          <li data-id="building-tool">
+            <p><mark class="bg-blue1">dracut</mark> command</p>
+            <ul>
+              <li>Create UKI instead of the initrd</li>
+              <li>
+                Using the <span class="color-blue1">uefi</span> arguments
+                <pre><code data-trim class="hljs bash">
+                  dracut
+                    --[...]
+                    --uefi
+                    --uefi-stub /usr/lib/systemd/boot/efi/linuxx64.efi
+                    ./uki-name.efi
+                </code></pre>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">Building a Unified Kernel Image</h2>
+        <ul>
+          <li data-id="building-tool">
+            <p><mark class="bg-blue1">ukify</mark> command</p>
+            <ul>
+              <li>Written in Python</li>
+              <li>Provided by systemd (systemd-experimental package)
+                <ul>
+                  <li>From v253</li>
+                  <li>Great new features with v254</li>
+                </ul>
+              </li>
+              <li>
+                Generate UKI from <span class="color-blue1">pre-build kernel</span>
+                and <span class="color-blue1">pre-build initrd</span>
+                <pre><code data-trim class="hljs bash">
+                  /usr/lib/systemd/ukify
+                    /usr/lib/modules/%{uname}/%{ker_name}
+                    static-initrd-generic-6.14.6-1-vanilla.unsigned
+                    --cmdline='rw security=apparmor'
+                    --uname=%{uname}
+                    --output=./uki-name.efi
+                </code></pre>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">Building a Unified Kernel Image</h2>
+        <ul>
+          <li data-id="building-tool">
+            <p><mark class="bg-blue1">uki-tool</mark> project, the UKI's Swiss Army knife for packaging</p>
+          </li>
+          <li data-id="building-tool" class="fragment" data-fragment-index="1">
+            <p>Written in shell script providing commands:</p>
+          </li>
+        </ul>
+        <table class="r-fit-text fragment" data-fragment-index="1">
+          <thead>
+            <tr>
+              <th scope="row"><span class="color-blue2">Command</span></th>
+              <th scope="row"><span class="color-blue2">Description</span></th>
+              <th scope="row"><span class="color-blue2">used tool</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="fragment" data-fragment-index="2">
+              <td><span class="color-blue1">uki-tool create</span></td>
+              <td>Create an UKI</td>
+              <td>ukify</td>
+            </tr>
+            <tr class="fragment" data-fragment-index="3">
+              <td><span class="color-blue1">uki-tool extension</span></td>
+              <td>Create formatted extension</td>
+              <td>dd + mkfs</td>
+            </tr>
+            <tr class="fragment" data-fragment-index="4">
+              <td><span class="color-blue1">uki-tool addon</span></td>
+              <td>Create formatted addon</td>
+              <td>ukify</td>
+            </tr>
+            <tr class="fragment" data-fragment-index="5">
+              <td><span class="color-blue1">uki-tool grub2</span></td>
+              <td>Manage grub2 entries for UKI</td>
+              <td>grub2-mkconfig</td>
+            </tr>
+            <tr class="fragment" data-fragment-index="6">
+              <td><span class="color-blue1">uki-tool sdboot</span></td>
+              <td>Manage sdboot entries for UKI</td>
+              <td>bootctl</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section data-auto-animate data-background="img/github-project.png">
+      </section>
+      <section data-auto-animate data-background="img/github-discussion.png">
+      </section>
+      <section data-auto-animate data-background="img/github-discussion.png">
+					<div class="shadow-box">
+            <p>✨Many Thanks to @TobiPeterG✨</p>
+					</div>
+      </section>
+
+      <!-- PUBLISHING UKI SLIDES -->
+
+      <section data-auto-animate data-auto-animate-restart>
+        <h2 class="r-fit-text">PUBLISHING a Unified Kernel Image</h2>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text">PUBLISHING a Unified Kernel Image</h2>
+        <pre data-id="code"><code
+          data-trim
+          data-no-escape
+          class="hljs rpm-specfile"
+          data-line-numbers="1|2|9-17|19,21-24|34-37">
+          Name:           uki%{?name_suffix}
+          Version:        %{initrd_version}_%{initrd_release}_k%{kernel_version}
+          Release:        0
+          Summary:        Signed Unified Kernel Image
+          License:        Apache-2.0
+          URL:            %{url}
+          Group:          System/Kernel
+          //[...]
+          %build
+          staticinitrd="./usr/share/initrd/$(basename ./usr/share/initrd/static-initrd-generic-*.unsigned)"
+          // [...]
+          uki-tool create \
+              -k %{uname} \
+              -i "$staticinitrd" \
+              -c "rw quiet systemd.show_status=1 console=ttyS0,115200 console=tty0"\
+              -n %{efi_name}.efi \
+              -o .
+          //[...]
+          %posttrans
+          if sdboot is bootloader; then
+              if uki-tool -q sdboot \
+                --add \
+                --all-ukis \
+                --efi %{efi_dir}; then
+                  echo "Entry for UKI has been added to sdboot"
+                  entry_added=1
+              else
+                  echo "Entry for UKI has not been added to sdboot"
+                  exit 0
+              fi
+            fi
+          else
+            if grub2 is bootloader; then
+              if uki-tool -q grub2 \
+                --add \
+                --all-ukis \
+                --efi %{efi_dir}; then
+                  echo "Entry for UKI has been added to Grub"
+                  entry_added=1
+              else
+                  echo "Entry for UKI hasn't been added to Grub"
+                  exit 0
+              fi
+            fi
+          fi
+        </code></pre>
+      </section>
+      <section data-auto-animate>
+        <h2 class="fade-in"  data-auto-animate-skip>
+          What is published?
+        </h2>
+        <pre data-id="code"><code
+          data-trim
+          class="hljs bash"
+          data-line-numbers="7,10|8,9">
+            zypper se uki
+            Loading repository data...
+            Reading installed packages...
+
+            S  | Name                             | Summary
+            ---+----------------------------------+-------------------------
+               | uki-default                      | Signed Unified Kernel
+               | uki-tool                         | Tool for the UKI ande
+               | uki-tool-doc                     | Documentation for the
+               | uki-vanilla                      | Signed Unified Kernel
+        </code></pre>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-auto-animate-skip>
+          What is published?
+        </h2>
+        <pre data-id="code"><code
+          data-trim
+          class="hljs bash">
+            localhost:~ # rpm -qlv uki-default
+            /usr/lib/modules/6.14.6-1-default/uki-default-0.1.0-39.efi
+            /usr/lib/modules/6.14.6-1-default/uki-default-0.1.0-39.efi.extra.d
+            /usr/share/unified
+            /usr/share/unified/certs
+            /usr/share/unified/certs/uki-default-0.1.0-39-C31BC15F.crt
+        </code></pre>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-auto-animate-skip>
+          How is it signed ?
+        </h2>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-auto-animate-skip>
+          How is it signed ?
+        </h2>
+        <ul>
+          <li>
+            <p>Signed by OBS using <span class="color-blue1">pesign</span></p>
+            <ul>
+              <li>specfile argument: <i class="color-blue1">needssslcertforbuild</i></li>
+              <li>certificates provided into <p class="color-blue1">%{_sourcedir}/_projectcert.crt</p></li>
+              <li>files to sign into <i class="color-blue1">BRP_PESGIN_FILES</i> macro</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-auto-animate-skip>
+          How is it signed ?
+        </h2>
+        <ul>
+          <li>
+            <p>Signed by OBS using <span class="color-blue1">pesign</span></p>
+            <pre><code
+          data-trim
+          data-no-escape
+          class="hljs rpm-specfile"
+          data-line-numbers="3|8-13|15-16">
+          # [...]
+          # needsbinariesforbuild
+          # needssslcertforbuild
+          # [...]
+          Name:           uki%{?name_suffix}
+          Version:        %{initrd_version}_%{initrd_release}_k%{kernel_version}
+          # [...]
+          %prep
+          # Get the certificates used to sign
+          if test -e %{_sourcedir}/_projectcert.crt ; then
+              cp %{_sourcedir}/_projectcert.crt ./%{cert_name}.crt
+              openssl x509 -in ./%{cert_name}.crt -outform DER -out ./%{cert_name}.der
+          fi
+          // [...]
+          %install
+          export BRP_PESIGN_FILES="%{uki_install_dir}/%{efi_name}.efi"
+        </code></pre>
+          </li>
+        </ul>
+      </section>
+
+      <!-- UKI Experimentations SLIDES -->
+      <section data-auto-animate data-auto-animate-restart>
+        <h2 class="r-fit-text" data-id="title">Experimentations works</h2>
+      </section>
+
+      <!-- UKI & SNAPSHOTS SLIDES -->
+
+      <section>
+        <section data-auto-animate>
+          <h2 class="r-fit-text" data-id="title">UKI and snapshots</h2>
+        </section>
+        <section data-auto-animate data-id="title">
+          <h2 class="r-fit-text">UKI and snapshots</h2>
+          <ul>
+            <li>
+              For <b class="color-blue1">btrfs</b> filesystem,
+              allows systems recovery.
+            </li>
+            <li class="fragment" data-fragment-index="1">
+              Snapshots created by <b class="color-blue1">snapper</b> tool
+              <pre data-id="code"><code
+                data-trim
+                data-no-escape
+                class="hljs bash">
+                $ ls /.snapshots/
+                1  2  3  34  35  36  37  38  39  4  40  41  42  43  5  6  7  grub-snapshot.cfg
+              </code></pre>
+            </li>
+            <li class="fragment" data-fragment-index="2">
+              Boot by updated kernel command line
+              <pre data-id="code"><code
+                data-trim
+                data-no-escape
+                class="hljs bash">
+                $ cat /proc/cmdline
+                initrd=[...] rootflags=subvol=@/.snapshots/42/snapshot
+              </code></pre>
+            </li>
+          </ul>
+          <p class="fragment color-warning" data-fragment-index="3">
+            ⚠️ cmdline is embedded into the signed UKI
+          </p>
+        </section>
+
+        <section>
+          <h2 class="r-fit-text">Create hardcoded snapshot names</h2>
+          <ul>
+            <li>
+              Use fixed number (N) of symbolic links
+              <ul>
+                <li class="fragment" data-fragment-index="1">
+                  cycle to all N <u>last</u> generated snapshots
+                </li>
+                <li class="fragment" data-fragment-index="1">
+                  All cmdlines become predictable
+                  <pre><code
+                    data-trim
+                    data-no-escape
+                    class="hljs bash">
+                    $ ls -l /.snapshots/
+                    121/
+                    122/
+                    123/
+                    uki1 → 123/
+                    uki2 → 122/
+                    uki3 → 121/
+                  </code></pre>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <p class="fragment color-green1" data-fragment-index="2">
+            ⇒ Can generate all add-ons in advance
+          </p>
+          <p class="fragment color-warning" data-fragment-index="3">
+            ⚠️ All addons in ESP will be load for one entry
+          </p>
+        </section>
+
+        <section data-auto-animate>
+          <h2 class="r-fit-text">New type of addon</h2>
+          <pre data-id="code"><code
+            data-trim
+            data-no-escape
+            class="hljs bash"
+            data-line-numbers="1">
+            /boot/efi/loader/addons/global.addon.efi
+          </code></pre>
+        </section>
+        <section data-auto-animate>
+          <h2 class="r-fit-text">New type of addon</h2>
+          <pre data-id="code"><code
+            data-trim
+            data-no-escape
+            class="hljs bash"
+            data-line-numbers="2">
+            /boot/efi/loader/addons/global.addon.efi
+            /boot/efi/EFI/opensuse/foo.efi.extra.d/uki.addon.efi
+          </code></pre>
+        </section>
+        <section data-auto-animate>
+          <h2 class="r-fit-text">New type of addon</h2>
+          <pre data-id="code"><code
+            data-trim
+            data-no-escape
+            class="hljs bash"
+            data-line-numbers="3">
+            /boot/efi/loader/addons/global.addon.efi
+            /boot/efi/EFI/opensuse/foo.efi.extra.d/uki.addon.efi
+            /boot/efi/EFI/opensuse/specific.addon.efi
+          </code></pre>
+        </section>
+        <section data-auto-animate>
+          <h2 class="r-fit-text">New type of addon</h2>
+          <pre data-id="code"><code
+            data-trim
+            data-no-escape
+            class="hljs bash"
+            data-line-numbers="9">
+            /boot/efi/loader/addons/global.addon.efi
+            /boot/efi/EFI/opensuse/foo.efi.extra.d/uki.addon.efi
+            /boot/efi/EFI/opensuse/specific.addon.efi
+
+            cat /boot/efi/loader/entries/uki-snapshot123.conf
+              # Boot loader for custom UKI with snapshot 123
+              title		 Unified Kernel Image snapshot 123
+              efi		   /EFI/opensuse/uki.efi
+              add-on   /EFI/opensuse/uki1.addon.efi
+          </code></pre>
+          <ul class="fragment" data-fragment-index="1">
+            <li>
+              https://github.com/systemd/systemd/pull/28057
+              <ul>
+                <li>Allows to select which add-on to load</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="r-fit-text">Snapper plugin</h2>
+          <ul>
+            <li>
+              For each new snapshot generated:
+              <ul>
+                <li>Install corresponding addon file in ESP</li>
+                <li>Create the bootloader entry (only for sdboot)</li>
+                <li>Reorder symbolic link</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="r-fit-text">Experimental packages</h2>
+          <ul>
+            <li>
+              OBS project: <span class="color-blue1">home:vlefebvre:unified</span>
+              <ul>
+                <li>
+                  <b class="color-blue1">systemd</b>: patched systemd
+                </li>
+                <li>
+                  <b class="color-blue1">uki-snapshot</b>, that installs:
+                  <ul>
+                    <li>snapper plugin</li>
+                    <li>
+                      addons into
+                      <pre><code
+                        data-trim
+                        data-no-escape
+                        class="hljs bash">
+                          /usr/share/unified/addons/*.addon.efi
+                      </code></pre>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- UKI & SNAPSHOTS SLIDES -->
+
+      <section>
+        <section data-auto-animate>
+          <h2 class="r-fit-text" data-id="title">UKI and extensions</h2>
+        </section>
+        <section data-auto-animate>
+          <h2 class="r-fit-text" data-id="title">UKI and extensions</h2>
+          <ul>
+            <li>
+              Idea (from @TobiPeterG):
+              <ul>
+                <li>one extension per dracut module</li>
+                <li>each extension managed in packaging</li>
+              </ul>
+            </li>
+            <li class="fragment" data-fragment-index="1">
+              Goal:
+              <ul>
+                <li><span class="color-blue1">uki-tool extension --module"network"</span></li>
+                <li>Install module addon with its dependencies</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h2 class="r-fit-text">Experimental packages</h2>
+          <ul>
+            <li>
+              OBS project: <span class="color-blue1">home:vlefebvre:unified</span>
+              <ul>
+                <li>
+                  <b class="color-blue1">uki-extension</b>, sub-packages:
+                  <ul>
+                    <li>uki-extension-network</li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- CONCLUSION SLIDES -->
+
+      <section data-auto-animate data-auto-animate-restart>
+        <h2 class="r-fit-text" data-id="title">Conclusion</h2>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">Conclusion</h2>
+        <ul>
+          <li data-id="list">
+            Done
+            <ul>
+              <li>
+                packages published on Factory:
+                <ul>
+                  <li>unsigned <span class="color-blue1">static-initrd</span> + dedicated</li>
+                  <li><span class="color-blue1">uki-tool</span></li>
+                  <li>signed <span class="color-blue1">uki</span></li>
+                </ul>
+              </li>
+              <li>POC with snapshots</li>
+              <li>Community discussion (github repo)</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">Conclusion</h2>
+        <ul>
+          <li data-id="list">
+            On Going
+            <ul>
+              <li>Integration snapshots</li>
+              <li>Multiversionning</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section data-auto-animate>
+        <h2 class="r-fit-text" data-id="title">Conclusion</h2>
+        <ul>
+          <li data-id="list">
+            To Do
+            <ul>
+              <li>POC dracut modules Extensions</li>
+              <li>grub2-bls</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- END SLIDE -->
+
+      <section>
+        <h1 >Thank you</h1>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="dist/reveal.js"></script>
+  <script src="plugin/notes/notes.js"></script>
+  <script src="plugin/markdown/markdown.js"></script>
+  <script src="plugin/highlight/highlight.js"></script>
+  <script src="plugin/highlight/rpm-specfile.js"></script>
+  <script src="plugin/opensuse/opensuse.js"></script>
+  <script>
+    // More info about initialization & config:
+    // - https://revealjs.com/initialization/
+    // - https://revealjs.com/config/
+    Reveal.initialize({
+      // controls: true,
+      controls: false,
+      // h: horizontal, v:vertical, t:total
+      // slideNumber: true,
+      // slideNumber: h / v
+      slideNumber: 'c/t',
+      // Use 1 based indexing for # links to match slide number (default is zero
+      // based)
+      hashOneBasedIndex: false,
+      // Add the current slide number to the URL hash so that reloading the
+      // page/copying the URL will return you to the same slide
+      hash: true,
+
+        highlight: {
+          beforeHighlight: hljs => hljs.registerLanguage('rpm-specfile', window.hljsDefineRpmSpecfile)
+        },
+      // Learn about plugins: https://revealjs.com/plugins/
+      plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealOpensuse],
+
+      // See https://marked.js.org/using_advanced#options
+      markdown: {
+        // Break lines <br> when having /n
+        breaks: true,
+      },
+      mouseWheel: true,
+      // view: 'scroll',
+
+      // autoAnimateEasing: 'ease-out',
+      // autoAnimateDuration: 0.8,
+      // autoAnimateUnmatched: false,
+    });
+  </script>
+</body>
+
+</html>
