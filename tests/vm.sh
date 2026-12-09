@@ -46,7 +46,7 @@ VM_BOOTED_CHECK="(automatic login)"
 vm_setup() {
     src_dir="$1"
     test_dir="$2"
-    cp -r "${src_dir}/tests/mkosi"/* "${test_dir}"/
+    cp -R "${src_dir}/tests/mkosi"/* "${test_dir}"/
     # Tips to get sources into the build
     ln -s "${src_dir}" "${test_dir}/mkosi.skeleton"
 }
